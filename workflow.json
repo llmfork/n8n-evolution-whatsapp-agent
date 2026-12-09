@@ -1,0 +1,220 @@
+{
+  "name": "LLMFork n8n + Evolution API WhatsApp AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evolution-whatsapp-inbound",
+        "responseMode": "onReceived"
+      },
+      "id": "webhook-evolution-inbound",
+      "name": "Evolution API Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.data.messageType }}",
+              "operation": "equals",
+              "value2": "audioMessage"
+            }
+          ]
+        }
+      },
+      "id": "if-audio-message",
+      "name": "Is Audio Note?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.llmfork.com/v1/audio/transcriptions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.LLMFORK_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "openai/whisper-1"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        }
+      },
+      "id": "llmfork-whisper",
+      "name": "LLMFork Whisper Transcription",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.llmfork.com/v1/embeddings",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.LLMFORK_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'openai/text-embedding-3-small', input: $json.text || $json.body.data.message.conversation }) }}"
+      },
+      "id": "llmfork-embeddings",
+      "name": "LLMFork Catalog Embeddings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.llmfork.com/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer {{ $env.LLMFORK_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-LLMFork-Tag",
+              "value": "n8n-whatsapp-agent"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'anthropic/claude-sonnet-5.5', stream: false, messages: [{ role: 'system', content: 'You are a concise B2B WhatsApp customer support assistant.' }, { role: 'user', content: $json.text || $json.body.data.message.conversation }] }) }}"
+      },
+      "id": "llmfork-chat-completions",
+      "name": "LLMFork Chat Completions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1160, 300],
+      "notesInFlow": false,
+      "notes": "AUTO-CACHE HYGIENE: Keep the static system prefix deterministic and identical across turns (>= 1,024 tokens with your fixed store policy and catalog schema) so LLMFork Dual-Protocol RAM Auto-Cache activates on /v1/chat/completions without mutating tool schemas; pass dynamic RAG snippets and user messages in the user turn."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.EVOLUTION_API_URL + '/message/sendText/' + $env.EVOLUTION_INSTANCE }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.EVOLUTION_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ number: $('Evolution API Webhook').item.json.body.data.key.remoteJid, text: $json.choices[0].message.content }) }}"
+      },
+      "id": "evolution-send-text",
+      "name": "Evolution API Send Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1400, 300]
+    }
+  ],
+  "connections": {
+    "Evolution API Webhook": {
+      "main": [
+        [
+          {
+            "node": "Is Audio Note?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Audio Note?": {
+      "main": [
+        [
+          {
+            "node": "LLMFork Whisper Transcription",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "LLMFork Catalog Embeddings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLMFork Whisper Transcription": {
+      "main": [
+        [
+          {
+            "node": "LLMFork Catalog Embeddings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLMFork Catalog Embeddings": {
+      "main": [
+        [
+          {
+            "node": "LLMFork Chat Completions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLMFork Chat Completions": {
+      "main": [
+        [
+          {
+            "node": "Evolution API Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

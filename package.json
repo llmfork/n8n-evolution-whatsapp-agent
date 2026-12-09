@@ -1,0 +1,26 @@
+{
+  "name": "@llmfork/starter-n8n-evolution-whatsapp-agent",
+  "version": "0.1.0",
+  "description": "TypeScript-first n8n + Evolution API WhatsApp AI Agent starter wired to LLMFork (/v1/audio/transcriptions, /v1/embeddings, /v1/chat/completions)",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://llmfork.com/agents/n8n",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/llmfork/n8n-evolution-whatsapp-agent.git"
+  },
+  "keywords": ["n8n", "evolution-api", "whatsapp", "ai-agent", "whisper", "rag", "llmfork"],
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "start": "tsx --env-file-if-exists=.env src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
