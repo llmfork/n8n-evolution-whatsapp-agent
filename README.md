@@ -25,6 +25,7 @@ This TypeScript-first starter kit pairs an importable `n8n` workflow (`workflow.
   - **Model integrity:** Strict canonical model matching (`ZERO silent downgrades`) + conditional `X-LLMFork-Resolved-Model` (emitted on opt-in routing such as `llmfork/budget-guard`).
   - **Zero-cost `llmfork/ping` (`$0.00`):** `verifyDryRunPing()` checks connectivity and auth at `$0.00` balance, returning `X-LLMFork-Mode: dry_run`, `X-LLMFork-Cost-Uusd: 0`, and `X-LLMFork-Settlement-Status: PING_FREE`.
   - **ZDR-safe attribution:** Pass optional opaque `X-LLMFork-Tag` and `X-LLMFork-Session-Id` headers (`tag` / `sessionId` in `runWhatsAppAgentTurn`) — never put phone numbers or customer PII in headers.
+  - **Task Budget Passes (`59` Models / `17` Labs):** Scope automation keys with `maxSpendUusd` caps so misbehaving workflows stop cleanly at `HTTP 402` (`key_spend_cap_exceeded`), then use **In-Place Extend** to top up without changing `n8n` credentials or losing your cached `system` prefix.
 
 ### Quickstart (EN)
 
