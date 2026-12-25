@@ -2,8 +2,8 @@
 
 > **LLMFork — B2B DevOps & Cost-Control Platform for AI Agents**
 
-- Agent Hub: [EN](https://llmfork.com/agents/n8n) · [PT-BR](https://llmfork.com/pt-br/agents/n8n) · [ES (LATAM)](https://llmfork.com/es/agents/n8n)
-- Interactive Savings Calculator: [EN](https://llmfork.com/#calculator) · [PT-BR](https://llmfork.com/pt-br/#calculator) · [ES (LATAM)](https://llmfork.com/es/#calculator)
+- Agent Hub: [EN](https://llmfork.com/agents/n8n) · [PT-BR](https://llmfork.com/pt-br/agents/n8n) · [ES (LATAM)](https://llmfork.com/es/agents/n8n) · [ZH (中文)](https://llmfork.com/zh/agents/n8n)
+- Interactive Savings Calculator: [EN](https://llmfork.com/#calculator) · [PT-BR](https://llmfork.com/pt-br/#calculator) · [ES (LATAM)](https://llmfork.com/es/#calculator) · [ZH (中文)](https://llmfork.com/zh/#calculator)
 
 ---
 
@@ -25,7 +25,10 @@ This TypeScript-first starter kit pairs an importable `n8n` workflow (`workflow.
   - **Model integrity:** Strict canonical model matching (`ZERO silent downgrades`) + conditional `X-LLMFork-Resolved-Model` (emitted on opt-in routing such as `llmfork/budget-guard`).
   - **Zero-cost `llmfork/ping` (`$0.00`):** `verifyDryRunPing()` checks connectivity and auth at `$0.00` balance, returning `X-LLMFork-Mode: dry_run`, `X-LLMFork-Cost-Uusd: 0`, and `X-LLMFork-Settlement-Status: PING_FREE`.
   - **ZDR-safe attribution:** Pass optional opaque `X-LLMFork-Tag` and `X-LLMFork-Session-Id` headers (`tag` / `sessionId` in `runWhatsAppAgentTurn`) — never put phone numbers or customer PII in headers.
-  - **Task Budget Passes (`59` Models / `17` Labs):** Scope automation keys with `maxSpendUusd` caps so misbehaving workflows stop cleanly at `HTTP 402` (`key_spend_cap_exceeded`), then use **In-Place Extend** to top up without changing `n8n` credentials or losing your cached `system` prefix.
+  - **Task Budget Passes (`62` Models / `17` Labs):** Scope automation keys with `maxSpendUusd` caps so misbehaving workflows stop cleanly at `HTTP 402` (`key_spend_cap_exceeded`), then use **In-Place Extend** to top up without changing `n8n` credentials or losing your cached `system` prefix.
+- **Live npm Packages (Turnkey Install & Ephemeral CLI):**
+  - **Community node (`n8n-nodes-llmfork@0.1.0`):** In `n8n`, go to `Settings -> Community Nodes -> Install -> n8n-nodes-llmfork` as the turnkey option alongside `workflow.json` (zero runtime dependencies, `BigInt` microdollar telemetry, Whisper, Embeddings, Chat Completions, and `Auto-Cache` TTL policy).
+  - **Ephemeral CLI (`llmfork-run@0.1.0`):** Run `npx llmfork-run@0.1.0 --cap 1.00 -- claude` for terminal or CI smoke checks (process-bound ephemeral pass, 0 bytes written to disk, auto-revoked on exit/`SIGINT`/`SIGTERM`).
 
 ### Quickstart (EN)
 
@@ -39,7 +42,7 @@ npm start
 
 Import `workflow.json` into `n8n`, keep the static system prompt prefix deterministic (`>= 1,024` tokens) ahead of dynamic user messages, and configure `LLMFORK_API_KEY`, `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE`, and `EVOLUTION_API_KEY`.
 
-Funding (EN): Top up from `$5.00` with `USDC`/`USDT` across 7 networks (**Arbitrum One, Base, Polygon, BNB Smart Chain, TON, Tron TRC-20, Ethereum ERC-20**) — `$0.00` gateway fee on L2/BSC/TON. See [llmfork.com/pay](https://llmfork.com/pay).
+Funding (EN): Top up with `USDC`/`USDT` across 7 networks (**Arbitrum One, Base, Polygon, BNB Smart Chain, TON, Tron TRC-20, Ethereum ERC-20**) at live per-network minimums and processing rates shown in Console. See [llmfork.com/pay](https://llmfork.com/pay).
 
 ---
 
@@ -61,7 +64,10 @@ Este starter kit TypeScript-first combina um fluxo pronto para importar no `n8n`
   - **Integridade:** correspondência canônica estrita (`ZERO silent downgrades`) + header condicional `X-LLMFork-Resolved-Model` (ex.: em `llmfork/budget-guard`).
   - **Checagem gratuita `llmfork/ping` (`$0.00`):** `verifyDryRunPing()` retorna `X-LLMFork-Mode: dry_run`, `X-LLMFork-Cost-Uusd: 0` e `X-LLMFork-Settlement-Status: PING_FREE`.
   - **Headers opcionais ZDR-safe:** `X-LLMFork-Tag` e `X-LLMFork-Session-Id` aceitam apenas identificadores opacos de projeto/sessão (nunca envie telefone ou dados pessoais).
-- **Economia no Brasil (`+11.92%` cartão + IOF + spread vs 7 redes cripto):** Cartões internacionais somam ~5.5% de taxa + `3.5%` de IOF + ~2.5% de spread cambial (`+11.92%`). Com `USDC`/`USDT` em 7 redes (**Arbitrum One, Base, Polygon, BNB Smart Chain, TON, Tron TRC-20 e Ethereum ERC-20**, a partir de `$5.00`, taxa de gateway `$0.00` em L2/BSC/TON) você zera essa perda e ainda emite recibos PDF com CNPJ ([llmfork.com/pt-br/pay](https://llmfork.com/pt-br/pay)).
+- **Economia no Brasil (`+11.92%` cartão + IOF + spread vs 7 redes cripto):** Cartões internacionais somam ~5.5% de taxa + `3.5%` de IOF + ~2.5% de spread cambial (`+11.92%`). Com `USDC`/`USDT` em 7 redes (**Arbitrum One, Base, Polygon, BNB Smart Chain, TON, Tron TRC-20 e Ethereum ERC-20**, com mínimos e taxas em tempo real no Console) você zera essa perda e ainda emite recibos PDF com CNPJ ([llmfork.com/pt-br/pay](https://llmfork.com/pt-br/pay)).
+- **Pacotes npm publicados (`62` Modelos / `17` Labs):**
+  - **Node comunitário (`n8n-nodes-llmfork@0.1.0`):** `Settings -> Community Nodes -> Install -> n8n-nodes-llmfork` como alternativa turnkey ao lado de `workflow.json` (zero dependências de runtime, telemetria `BigInt`, Whisper, Embeddings e Chat Completions).
+  - **CLI efêmero (`llmfork-run@0.1.0`):** `npx llmfork-run@0.1.0 --cap 1.00 -- claude` para verificações de terminal ou CI sem gravar chaves em disco.
 
 ### Início Rápido (PT-BR)
 
@@ -95,7 +101,10 @@ Este starter kit TypeScript-first conecta un flujo importable de `n8n` (`workflo
   - **Integridad de modelo:** coincidencia canónica estricta (`ZERO silent downgrades`) + cabecera condicional `X-LLMFork-Resolved-Model` (en rutas opt-in como `llmfork/budget-guard`).
   - **Prueba gratuita `llmfork/ping` (`$0.00`):** `verifyDryRunPing()` valida credenciales con saldo `$0.00` devolviendo `X-LLMFork-Mode: dry_run`, `X-LLMFork-Cost-Uusd: 0` y `X-LLMFork-Settlement-Status: PING_FREE`.
   - **Cabeceras ZDR-safe:** `X-LLMFork-Tag` y `X-LLMFork-Session-Id` permiten etiquetar flujos sin enviar teléfonos ni PII.
-- **Recarga LATAM sin bloqueos de tarjetas:** Fondea desde `$5.00` con `USDC`/`USDT` por 7 redes (**Arbitrum One, Base, Polygon, BNB Smart Chain, TON, Tron TRC-20 y Ethereum ERC-20**, `$0.00` comisión en L2/BSC/TON) sin rechazos bancarios ni impuestos cambiarios ([llmfork.com/es/pay](https://llmfork.com/es/pay)).
+- **Recarga LATAM sin bloqueos de tarjetas:** Fondea con `USDC`/`USDT` por 7 redes (**Arbitrum One, Base, Polygon, BNB Smart Chain, TON, Tron TRC-20 y Ethereum ERC-20**, con mínimos y tarifas en vivo en Console) sin rechazos bancarios ni impuestos cambiarios ([llmfork.com/es/pay](https://llmfork.com/es/pay)).
+- **Paquetes npm publicados (`62` Modelos / `17` Labs):**
+  - **Nodo comunitario (`n8n-nodes-llmfork@0.1.0`):** `Settings -> Community Nodes -> Install -> n8n-nodes-llmfork` como opción directa junto a `workflow.json` (cero dependencias de runtime, telemetría `BigInt`, Whisper, Embeddings y Chat Completions).
+  - **CLI efímero (`llmfork-run@0.1.0`):** `npx llmfork-run@0.1.0 --cap 1.00 -- claude` para pruebas de terminal o CI sin escribir credenciales en disco.
 
 ### Inicio Rápido (ES)
 
@@ -108,3 +117,16 @@ npm start
 ```
 
 Importa `workflow.json` en `n8n`, mantén estable el prefijo `system` (`>= 1,024` tokens) y configura `LLMFORK_API_KEY`, `EVOLUTION_API_URL`, `EVOLUTION_INSTANCE` y `EVOLUTION_API_KEY`. Calcula tu ahorro en [llmfork.com/es/#calculator](https://llmfork.com/es/#calculator) y consulta [llmfork.com/es/agents/n8n](https://llmfork.com/es/agents/n8n).
+
+---
+
+## ZH (中文) — n8n 官方社区节点、临时 CLI 与 62 个模型统一接入
+
+本 TypeScript 启动套件同时提供可导入的 `n8n` 工作流（`workflow.json`）与 Node.js 22 示例客户端（`src/index.ts`），统一连接 `https://api.llmfork.com/v1`（覆盖 `62` 个模型 / `17` 家实验室）：
+
+- **官方社区节点（`n8n-nodes-llmfork@0.1.0`）：** 在 `n8n` 中进入 `Settings -> Community Nodes -> Install -> n8n-nodes-llmfork`，即可作为 `workflow.json` 之外的开箱即用方案（零运行时依赖、`BigInt` 微美元遥测、Whisper 语音转写、Embeddings 向量嵌入、Chat Completions 与可选 `Auto-Cache` TTL 策略）。
+- **临时零落盘 CLI（`llmfork-run@0.1.0`）：** 在终端或 CI 中执行 `npx llmfork-run@0.1.0 --cap 1.00 -- claude`，签发绑定进程的临时子密钥（0 字节写入磁盘，进程退出或收到 `SIGINT`/`SIGTERM` 自动吊销）。
+- **诚实的 `Auto-Cache` 计费说明：** 内存 `Auto-Cache`（仅标记重复的 `system`/`developer` 块，不改写 `tools` JSON schema）仅对**重复命中的提示词输入 token** 提供 `~88%–97.5%` 折扣（`0.025x–0.10x` 缓存读取）；未命中输入与输出 token 始终按标准 `1.00x` 计费。
+- **结算与最低充值：** 支持通过 `USDT`/`USDC`/`TON` 等网络预充值，各网络最低充值额度与通道费率均以控制台实时显示为准。
+
+完整接入指南请访问 [llmfork.com/zh/agents/n8n](https://llmfork.com/zh/agents/n8n)，缓存成本估算请访问 [llmfork.com/zh/#calculator](https://llmfork.com/zh/#calculator)。
